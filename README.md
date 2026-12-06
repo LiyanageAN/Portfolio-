@@ -18,10 +18,4 @@ Live site: https://liyanagean.github.io/Portfolio-/
 
 ## Edit
 
-Open `index.html` and change the text in each section. To add a photo, save it as `assets/profile.jpg` (a square photo works best). The hero card shows it automatically, and falls back to the `AN` initials when the file is missing.
-
-## Animations
-
-- **Three.js** (loaded from jsDelivr) draws the wave of points and the floating shapes behind the hero. It follows the cursor and the scroll position, and stops when the hero is off screen.
-- **GSAP** with ScrollTrigger and SplitText (also from jsDelivr) runs the intro, the heading reveals, the scroll progress bar, the timeline line, the counters, the marquee, the card reveals, the card tilt and the magnetic buttons.
-- Visitors who turn on "reduce motion" get a simple fade-in and no WebGL animation. If the CDN is blocked, the site still works and uses the same simple fade-in.
+Open `index.html` and change the text in each section. Photos live in the `assets` folder. Replace a file there with a new one of the same name to change a photo.

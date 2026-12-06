@@ -24,6 +24,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check animations and effects are still there
+        # Stops a deploy that has lost the animations (for example an edit made on an old copy).
+        # Only remove a line here when the site owner asks to drop that effect.
+        run: |
+          missing=0
+          for marker in             'gsap.min.js'             'ScrollTrigger.min.js'             'SplitText.min.js'             'three.module'             'id="heroCanvas"'             'class="scroll-progress"'             'class="marquee"'             'class="t-line"'             'class="avatar-ring"'             'class="scroll-cue"'             'Magnetic buttons'             '3D tilt'             "gsap.fromTo('.about-photo'"
+          do
+            if ! grep -qF -- "$marker" index.html; then
+              echo "::error file=index.html::Missing animation or effect: $marker"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "index.html has lost animations or effects. Restore them, or remove the marker from this list if the owner asked to drop that effect."
+            exit 1
+          fi
+
       - name: Set up Pages
         uses: actions/configure-pages@v5
 

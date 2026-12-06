@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+  KEEP THE ANIMATIONS AND EFFECTS.
+  Anyone (person or AI) editing this file: do not remove or simplify the animations and effects
+  unless the site owner asks for that in so many words. That includes the Three.js hero background
+  (#heroCanvas), GSAP + ScrollTrigger + SplitText, the scroll progress bar, the marquee, the timeline
+  line, the counters, the card tilt and glare, the magnetic buttons, the avatar ring and the About photo
+  reveal. Make every change on top of the current file, never on an older copy.
+  The deploy workflow checks for these and refuses to publish a version without them.
+-->
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,23 +19,27 @@
   <meta property="og:description" content="IT undergraduate with hands-on experience in IT support, web development and QA testing.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://liyanagean.github.io/Portfolio-/assets/asinsala-profile.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white'%3EAN%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white'%3EAN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.remove('no-js');</script>
   <style>
     :root {
       --bg: #ffffff;
-      --bg-soft: #f6f8f8;
-      --text: #12201f;
-      --muted: #5b6b6a;
-      --line: #e3e9e8;
-      --accent: #0f766e;
-      --accent-dark: #0b5952;
-      --accent-soft: #e6f4f2;
+      --bg-soft: #f5f7fb;
+      --text: #0f172a;
+      --muted: #526077;
+      --line: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --accent-soft: #eff4ff;
+      --accent-bright: #60a5fa;
       --radius: 14px;
-      --shadow: 0 1px 2px rgba(16, 32, 31, .04), 0 8px 24px rgba(16, 32, 31, .06);
-      --max: 1080px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+      --max: 1680px;
+      --gutter: clamp(20px, 4vw, 56px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; scroll-padding-top: 76px; }
@@ -38,10 +51,19 @@
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
     }
+    main { overflow-x: clip; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { color: var(--accent-dark); }
     img, svg { display: block; }
-    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Scroll progress */
+    .scroll-progress { display: none; }
+    .gsap-on .scroll-progress {
+      display: block; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      transform: scaleX(0); transform-origin: 0 50%;
+    }
 
     /* Header */
     header {
@@ -71,24 +93,34 @@
     }
 
     /* Hero */
-    .hero { padding: 96px 0 80px; background: linear-gradient(180deg, var(--accent-soft) 0%, #fff 100%); }
-    .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 96px 0 120px; background: linear-gradient(180deg, var(--accent-soft) 0%, #fff 100%);
+    }
+    #heroCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+      opacity: 0; transition: opacity 1.2s ease;
+    }
+    #heroCanvas.ready { opacity: 1; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+    .hero-card { width: 100%; max-width: 480px; justify-self: end; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 14px; font-weight: 600; color: var(--accent);
       background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); }
-    .hero h1 { font-size: clamp(36px, 5.5vw, 56px); line-height: 1.1; font-weight: 800; letter-spacing: -1px; margin: 20px 0 12px; }
-    .hero h1 span { color: var(--accent); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); animation: pulse 2.2s ease-out infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .45); } 100% { box-shadow: 0 0 0 9px rgba(22, 163, 74, 0); } }
+    .hero h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.12; font-weight: 800; letter-spacing: -1px; margin: 20px 0 12px; }
+    .hero h1 .name { color: var(--accent); }
     .hero .role { font-size: clamp(18px, 2.4vw, 22px); font-weight: 600; color: var(--muted); margin-bottom: 18px; }
-    .hero p.lead { font-size: 17px; color: var(--muted); max-width: 560px; }
+    .hero p.lead { font-size: clamp(17px, 1.3vw, 19px); color: var(--muted); max-width: 640px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
       border-radius: 10px; font-weight: 600; font-size: 15px; transition: all .2s; border: 1px solid transparent;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(29, 78, 216, .25); }
     .btn-primary:hover { background: var(--accent-dark); color: #fff; transform: translateY(-1px); }
     .btn-ghost { background: #fff; color: var(--text); border-color: var(--line); }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
@@ -99,43 +131,94 @@
     }
     .socials a:hover { color: var(--accent); border-color: var(--accent); }
 
-    .hero-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px; box-shadow: var(--shadow); }
+    .hero-card {
+      position: relative;
+      background: rgba(255, 255, 255, .92); border: 1px solid var(--line); border-radius: 20px; padding: 32px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 48px rgba(15, 23, 42, .10);
+      backdrop-filter: blur(6px);
+    }
+    .avatar-ring { position: relative; width: 152px; height: 152px; margin: 0 auto 18px; display: grid; place-items: center; }
+    .avatar-ring::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), #93c5fd, rgba(147, 197, 253, 0) 55%, var(--accent));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: spin 7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .avatar {
-      width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 18px;
-      object-fit: cover; object-position: 50% 22%;
-      border: 4px solid #fff; box-shadow: 0 0 0 2px var(--accent), var(--shadow);
-      background: var(--accent-soft);
+      position: relative; overflow: hidden;
+      width: 138px; height: 138px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      color: #fff; display: grid; place-items: center; font-size: 38px; font-weight: 800; letter-spacing: 1px;
     }
-    .about-side { display: grid; gap: 16px; }
-    .about-photo {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 40%;
-      border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow);
-    }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
     .hero-card h3 { text-align: center; font-size: 19px; }
     .hero-card .sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 22px; }
     .facts { list-style: none; display: grid; gap: 12px; }
     .facts li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; }
     .facts svg { flex: none; color: var(--accent); margin-top: 3px; }
 
+    .scroll-cue {
+      position: absolute; left: 50%; bottom: 28px; z-index: 1; transform: translateX(-50%);
+      width: 26px; height: 42px; border: 2px solid rgba(29, 78, 216, .45); border-radius: 14px;
+    }
+    .scroll-cue::after {
+      content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px;
+      border-radius: 2px; background: var(--accent); animation: cue 1.8s ease-in-out infinite;
+    }
+    @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+    /* Marquee */
+    .marquee { overflow: hidden; background: var(--accent-dark); color: #fff; padding: 18px 0; }
+    .marquee-track { display: flex; width: max-content; will-change: transform; }
+    .marquee-track span {
+      display: inline-flex; align-items: center; gap: 28px; padding-right: 28px;
+      font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; letter-spacing: -.3px; white-space: nowrap;
+    }
+    .marquee-track span.o { color: rgba(255, 255, 255, .55); }
+    .marquee-track i { font-style: normal; color: #93c5fd; font-size: .7em; }
+
     /* Sections */
     section { padding: 88px 0; }
     section.alt { background: var(--bg-soft); }
     .section-head { margin-bottom: 44px; }
     .section-head .tag { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
-    .section-head h2 { font-size: clamp(28px, 3.6vw, 36px); font-weight: 800; letter-spacing: -.5px; margin-top: 6px; }
+    .section-head h2 { font-size: clamp(28px, 3.6vw, 36px); font-weight: 800; letter-spacing: -.5px; margin-top: 6px; line-height: 1.25; }
     .section-head p { color: var(--muted); max-width: 620px; margin-top: 10px; }
 
     /* About */
-    .about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
-    .about-grid p { color: var(--muted); margin-bottom: 16px; font-size: 16.5px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .about-grid { display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+    .about-grid p { color: var(--muted); margin-bottom: 16px; font-size: 16.5px; max-width: 880px; }
+    .about-photo {
+      position: relative; margin: 0; width: 100%; aspect-ratio: 4 / 5; max-height: 520px;
+      border-radius: 22px; overflow: hidden; background: var(--accent-soft);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 48px rgba(15, 23, 42, .12);
+    }
+    .about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+    .about-photo::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+      background: linear-gradient(180deg, transparent 60%, rgba(30, 58, 138, .35));
+    }
+    .photo-badge {
+      position: absolute; left: 16px; bottom: 16px; z-index: 1;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, .92); backdrop-filter: blur(6px);
+      border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; color: var(--accent-dark);
+    }
+    .about-text .stats { margin-top: 28px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-    .stat strong { display: block; font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .stat strong { display: block; font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
     .stat span { font-size: 14px; color: var(--muted); }
 
     /* Timeline */
     .timeline { position: relative; display: grid; gap: 24px; }
     .timeline::before { content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+    .t-line { display: none; }
+    .gsap-on .t-line { display: block; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px; }
+    .t-line span { display: block; height: 100%; background: linear-gradient(var(--accent), var(--accent-bright)); transform: scaleY(0); transform-origin: 50% 0; }
     .t-item { position: relative; padding-left: 60px; }
     .t-icon {
       position: absolute; left: 0; top: 4px; width: 40px; height: 40px; border-radius: 50%;
@@ -151,15 +234,24 @@
 
     /* Projects */
     .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .project { display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
-    .project:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(16, 32, 31, .10); }
-    .project.featured { grid-column: 1 / -1; border-color: #b9dfda; background: linear-gradient(180deg, #fff, var(--accent-soft)); }
+    .project { position: relative; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+    .project:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(15, 23, 42, .10); }
+    .project.featured { grid-column: 1 / -1; border-color: #c7d7fe; background: linear-gradient(180deg, #fff, var(--accent-soft)); }
     .p-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 8px; }
     .project h3 { font-size: 20px; margin-bottom: 8px; }
     .project p { color: var(--muted); font-size: 15.5px; }
     .project .role-box { margin-top: 14px; }
     .project .role-box h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
     .project .role-box ul { margin: 0 0 0 18px; }
+    .featured-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; }
+    .team { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .team-member {
+      display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 14px 5px 5px; font-size: 14px; color: var(--text);
+    }
+    .team-member b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #fff; background: var(--accent); }
+    .team-member.dev b { background: #475569; }
+    .team-member small { color: var(--muted); font-size: 13px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .chip { font-size: 13px; font-weight: 500; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 4px 12px; }
     .p-links { margin-top: auto; padding-top: 18px; display: flex; gap: 16px; flex-wrap: wrap; }
@@ -170,7 +262,8 @@
     .skill-card h3 { font-size: 16.5px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .skill-card h3 .ic { width: 36px; height: 36px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
     .skill-card .chips { margin-top: 0; }
-    .skill-card .chip { background: var(--bg-soft); color: var(--text); border: 1px solid var(--line); }
+    .skill-card .chip { background: var(--bg-soft); color: var(--text); border: 1px solid var(--line); transition: background .2s, color .2s, border-color .2s; }
+    .skill-card .chip:hover { background: var(--accent-soft); color: var(--accent-dark); border-color: #c7d7fe; }
 
     /* Education */
     .edu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -183,7 +276,12 @@
     .lang span { font-size: 13.5px; color: var(--muted); }
 
     /* Contact */
-    .contact-box { background: var(--accent); color: #fff; border-radius: 24px; padding: 56px 48px; text-align: center; }
+    .contact-box { background: var(--accent); color: #fff; border-radius: 24px; padding: 56px 48px; text-align: center; position: relative; overflow: hidden; }
+    .contact-box::before {
+      content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(147, 197, 253, .35), transparent 65%); pointer-events: none;
+    }
+    .contact-box > * { position: relative; }
     .contact-box h2 { font-size: clamp(28px, 3.6vw, 36px); font-weight: 800; }
     .contact-box p { opacity: .9; max-width: 560px; margin: 12px auto 30px; }
     .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -195,18 +293,42 @@
     footer { padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
     footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 
-    /* Reveal */
+    /* Reveal (fallback when GSAP is not available) */
     .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
-    .reveal.show { opacity: 1; transform: none; }
+    .reveal.show, .no-js .reveal { opacity: 1; transform: none; }
+
+    /* GSAP owns these elements: drop CSS transitions on transform so tweens stay smooth */
+    .gsap-on .reveal { opacity: 1; transform: none; transition: none; }
+    .gsap-on .btn, .gsap-on .socials a, .gsap-on .contact-links a { transition: color .2s, background .2s, border-color .2s; }
+    .gsap-on .btn-primary:hover, .gsap-on .contact-links a:hover { transform: none; }
+    .gsap-on .project { transition: box-shadow .25s; }
+    .gsap-on .project:hover { transform: none; }
+    .gsap-on .project::after, .gsap-on .hero-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(59, 130, 246, .13), transparent 60%);
+      opacity: 0; transition: opacity .3s;
+    }
+    .gsap-on .project:hover::after, .gsap-on .hero-card:hover::after { opacity: 1; }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
+      .dot, .avatar-ring::before, .scroll-cue::after { animation: none; }
     }
 
     /* Responsive */
+    @media (min-width: 1200px) {
+      .edu { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
     @media (max-width: 900px) {
       .hero-grid, .about-grid { grid-template-columns: 1fr; }
+      .hero-card { justify-self: center; }
+      .about-photo { max-width: 360px; margin: 0 auto; }
       .skills { grid-template-columns: 1fr 1fr; }
+      .scroll-cue { display: none; }
     }
     @media (max-width: 720px) {
       .menu-btn { display: inline-flex; }
@@ -216,15 +338,18 @@
       }
       .nav-links.open { display: flex; }
       .nav-links a { display: block; padding: 12px; }
+      .nav-links a.nav-cv { margin: 6px 0 0; text-align: center; }
+      .about-photo { max-width: 300px; }
       .hero { padding: 64px 0 56px; }
       section { padding: 64px 0; }
-      .projects, .edu, .skills { grid-template-columns: 1fr; }
+      .projects, .edu, .skills, .featured-cols { grid-template-columns: 1fr; }
       .card { padding: 22px; }
       .contact-box { padding: 40px 22px; }
     }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <header>
     <nav class="container nav" aria-label="Main">
@@ -247,10 +372,11 @@
   <main>
     <!-- Hero -->
     <section class="hero" id="home">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
       <div class="container hero-grid">
-        <div class="reveal">
+        <div class="hero-text reveal">
           <span class="eyebrow"><span class="dot"></span>Open to IT and software roles</span>
-          <h1>Hi, I'm <span>Asinsala Nimnadi</span></h1>
+          <h1>Hi, I'm <span class="name">Asinsala Nimnadi</span></h1>
           <div class="role">IT Support | Web Development | Software Testing</div>
           <p class="lead">I am an IT undergraduate following the Higher National Diploma in Information Technology at ATI Tangalle. I fix computer and network issues, build web applications, and test software so it works well for real users.</p>
           <div class="actions">
@@ -274,7 +400,12 @@
         </div>
 
         <aside class="hero-card reveal" aria-label="Quick facts">
-          <img class="avatar" src="assets/asinsala-profile.jpg" alt="Asinsala Nimnadi Liyanage" width="140" height="140">
+          <div class="avatar-ring">
+            <div class="avatar">
+              <span aria-hidden="true">AN</span>
+              <img src="assets/asinsala-profile.jpg" alt="Asinsala Nimnadi Liyanage" width="138" height="138" onerror="this.remove()">
+            </div>
+          </div>
           <h3>Asinsala Nimnadi Liyanage</h3>
           <div class="sub">Management Trainee, IT | IT Support</div>
           <ul class="facts">
@@ -297,6 +428,7 @@
           </ul>
         </aside>
       </div>
+      <a href="#about" class="scroll-cue" aria-label="Scroll to About"></a>
     </section>
 
     <!-- About -->
@@ -307,23 +439,32 @@
           <h2>Practical IT skills, ready to grow</h2>
         </div>
         <div class="about-grid">
-          <div class="reveal">
+          <figure class="about-photo reveal">
+            <img src="assets/asinsala-about.jpg" alt="Asinsala Nimnadi standing with arms crossed" loading="lazy" width="800" height="934">
+            <figcaption class="photo-badge"><span class="dot"></span>Based in Sri Lanka</figcaption>
+          </figure>
+          <div class="about-text reveal">
             <p>I am an IT undergraduate following the Higher National Diploma in Information Technology (HNDIT). I have hands-on experience in supporting users, fixing hardware and software problems, keeping network connections working, and writing clear records of IT work.</p>
             <p>I finished a six month IT training at the Telecommunications Regulatory Commission of Sri Lanka (TRCSL). There I also built a web-based Tariff Database Management System. Before that, I worked in ICT support at the Sri Lanka Air Force, Weerawila Camp.</p>
             <p>I also help with software quality. I worked on the QA side of a real inventory and service management app, testing features and reporting bugs before the business used it. I want to help with daily IT operations, system maintenance and end-user support, and keep learning new technology.</p>
-          </div>
-          <div class="about-side reveal">
-            <img class="about-photo" src="assets/asinsala-about.jpg" alt="Asinsala Nimnadi standing with arms crossed" loading="lazy" width="800" height="934">
             <div class="stats">
-              <div class="stat"><strong>2</strong><span>IT work placements</span></div>
-              <div class="stat"><strong>6</strong><span>months of training at TRCSL</span></div>
-              <div class="stat"><strong>5</strong><span>projects built or tested</span></div>
+            <div class="stat"><strong>2</strong><span>IT work placements</span></div>
+            <div class="stat"><strong>6</strong><span>months of training at TRCSL</span></div>
+            <div class="stat"><strong>5</strong><span>projects built or tested</span></div>
               <div class="stat"><strong>NVQ 4</strong><span>ICT Technician qualified</span></div>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>IT Support <i>&#10022;</i></span><span class="o">Web Development <i>&#10022;</i></span><span>Software Testing <i>&#10022;</i></span><span class="o">Networking <i>&#10022;</i></span><span>System Maintenance <i>&#10022;</i></span><span class="o">End-User Support <i>&#10022;</i></span>
+        <span>IT Support <i>&#10022;</i></span><span class="o">Web Development <i>&#10022;</i></span><span>Software Testing <i>&#10022;</i></span><span class="o">Networking <i>&#10022;</i></span><span>System Maintenance <i>&#10022;</i></span><span class="o">End-User Support <i>&#10022;</i></span>
+      </div>
+    </div>
 
     <!-- Experience -->
     <section id="experience" class="alt">
@@ -333,6 +474,7 @@
           <h2>Where I have worked</h2>
         </div>
         <div class="timeline">
+          <div class="t-line" aria-hidden="true"><span></span></div>
           <article class="t-item reveal">
             <div class="t-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -391,23 +533,40 @@
         <div class="projects">
 
           <article class="card project featured reveal">
-            <div class="p-label">QA and testing | Live business app</div>
+            <div class="p-label">QA and testing | Collaboration | Live business app</div>
             <h3>Yadea Inventory Management App</h3>
-            <p>A mobile-first web app used to run a Yadea service centre. It handles service and repair job cards, spare parts stock, income and expenses, and daily and monthly reports with PDF and CSV export. I worked on the quality assurance part with the developer, to make sure the app was correct and easy to use before the business relied on it.</p>
-            <div class="role-box">
-              <h4>My role</h4>
-              <ul>
-                <li><strong>Manual testing:</strong> tested job cards, stock updates, income and expense entries, and reports by hand.</li>
-                <li><strong>Bug reporting:</strong> found issues and reported them clearly so they could be fixed.</li>
-                <li><strong>User acceptance testing:</strong> checked the app against the real needs of the service centre before it went into use.</li>
-              </ul>
+            <p>A mobile-first web app that runs a Yadea service centre in Sri Lanka. I worked with developer <a href="https://github.com/KPulathisi" target="_blank" rel="noopener">KPulathisi</a> on this app: they built it, and I did the quality assurance, to make sure the app was correct and easy to use before the business relied on it.</p>
+            <div class="team">
+              <span class="team-member dev"><b>KP</b>KPulathisi <small>Development</small></span>
+              <span class="team-member"><b>AN</b>Asinsala Nimnadi <small>QA and testing</small></span>
+            </div>
+            <div class="featured-cols">
+              <div class="role-box">
+                <h4>What the app does</h4>
+                <ul>
+                  <li>Service and repair job cards, with warranty parts and jobs waiting for parts.</li>
+                  <li>A point of sale screen for parts sales, with bill discounts.</li>
+                  <li>Spare parts stock with product photos, purchases and low-stock alerts.</li>
+                  <li>Income and expenses, a dashboard with charts, and daily and monthly reports with PDF and CSV export.</li>
+                </ul>
+              </div>
+              <div class="role-box">
+                <h4>My role</h4>
+                <ul>
+                  <li><strong>Manual testing:</strong> tested job cards, stock updates, income and expense entries, and reports by hand.</li>
+                  <li><strong>Bug reporting:</strong> found issues and reported them clearly so they could be fixed.</li>
+                  <li><strong>User acceptance testing:</strong> checked the app against the real needs of the service centre before it went into use.</li>
+                </ul>
+              </div>
             </div>
             <div class="chips">
               <span class="chip">Manual Testing</span>
               <span class="chip">Bug Reporting</span>
               <span class="chip">UAT</span>
               <span class="chip">Next.js</span>
+              <span class="chip">TypeScript</span>
               <span class="chip">Supabase</span>
+              <span class="chip">Tailwind CSS</span>
             </div>
             <div class="p-links">
               <a href="https://yadea-inventory-management-app.vercel.app" target="_blank" rel="noopener">Live app
@@ -635,46 +794,387 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+
   <script>
-    // Mobile menu
-    const menuBtn = document.getElementById('menuBtn');
-    const navLinks = document.getElementById('navLinks');
-    menuBtn.addEventListener('click', () => {
-      const open = navLinks.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open);
-    });
-    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-      navLinks.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-    }));
+    (function () {
+      const root = document.documentElement;
 
-    // Footer year
-    document.getElementById('year').textContent = new Date().getFullYear();
+      // Mobile menu
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open);
+      });
+      navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }));
 
-    // Reveal on scroll
-    const items = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+      // Footer year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Highlight current section in nav
+      const links = [...navLinks.querySelectorAll('a[href^="#"]')];
+      const sections = links.map(l => document.querySelector(l.getAttribute('href')));
+      const onScroll = () => {
+        const y = window.scrollY + 120;
+        let current = null;
+        sections.forEach((s, i) => { if (s && s.offsetTop <= y) current = links[i]; });
+        links.forEach(l => l.classList.toggle('active', l === current));
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Plain reveal, used when GSAP did not load or the visitor prefers less motion
+      function fallbackReveal() {
+        const items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('show')); return; }
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        items.forEach(el => io.observe(el));
+      }
+
+      if (reduceMotion || !window.gsap || !window.ScrollTrigger) { fallbackReveal(); return; }
+
+      const { gsap, ScrollTrigger } = window;
+      const SplitText = window.SplitText;
+      gsap.registerPlugin(ScrollTrigger);
+      if (SplitText) gsap.registerPlugin(SplitText);
+      root.classList.add('gsap-on');
+
+      const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
+
+      // Scroll progress bar
+      gsap.to('.scroll-progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+
+      // Intro timeline. It starts once the web font is ready (or after 700ms at most),
+      // so the heading is split into letters with the right font metrics.
+      const intro = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.9 } });
+      gsap.set('.hero h1', { autoAlpha: 0 });
+      intro.from('header', { yPercent: -100, duration: 0.7 })
+        .from('.hero .eyebrow', { y: 20, autoAlpha: 0 }, '-=0.3')
+        .addLabel('title', '-=0.6')
+        .from(['.hero .role', '.hero .lead'], { y: 24, autoAlpha: 0, stagger: 0.12 }, 'title+=0.4')
+        .from('.hero .actions > *', { y: 20, autoAlpha: 0, stagger: 0.1 }, '-=0.6')
+        .from('.hero .socials a', { y: 16, autoAlpha: 0, stagger: 0.07 }, '-=0.6')
+        .from('.hero-card', { y: 50, rotationX: -14, rotationY: 10, transformPerspective: 1000, autoAlpha: 0, duration: 1.1 }, 0.4)
+        .from('.hero-card .facts li', { x: 20, autoAlpha: 0, stagger: 0.08, duration: 0.6 }, '-=0.5')
+        .from('.scroll-cue', { autoAlpha: 0, y: -10, duration: 0.6 }, '-=0.3');
+
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      Promise.race([fontsReady, new Promise(r => setTimeout(r, 700))]).then(() => {
+        gsap.set('.hero h1', { autoAlpha: 1 });
+        if (SplitText) {
+          const h1 = SplitText.create('.hero h1', { type: 'words,chars', mask: 'words' });
+          intro.from(h1.chars, { yPercent: 115, duration: 0.8, stagger: 0.025, ease: 'power4.out' }, 'title');
+        } else {
+          intro.from('.hero h1', { y: 30, autoAlpha: 0 }, 'title');
+        }
+        intro.play();
+      });
+
+      // Hero content drifts up and fades as you scroll past it
+      gsap.to('.hero-grid', {
+        yPercent: 14, autoAlpha: 0.25, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+      gsap.to('.scroll-cue', { autoAlpha: 0, scrollTrigger: { trigger: '.hero', start: 'top top', end: '15% top', scrub: true } });
+
+      // Section headings: masked line reveal
+      gsap.utils.toArray('.section-head').forEach(head => {
+        const h2 = head.querySelector('h2');
+        const p = head.querySelector('p');
+        gsap.from(head.querySelector('.tag'), { x: -24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: once(head) });
+        if (SplitText) {
+          SplitText.create(h2, {
+            type: 'lines', mask: 'lines', autoSplit: true,
+            onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 0.9, stagger: 0.12, ease: 'power4.out', scrollTrigger: once(head) })
+          });
+        } else {
+          gsap.from(h2, { y: 30, autoAlpha: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: once(head) });
+        }
+        if (p) gsap.from(p, { y: 20, autoAlpha: 0, duration: 0.8, delay: 0.2, ease: 'power3.out', scrollTrigger: once(head) });
+      });
+
+      // About text and counters
+      gsap.fromTo('.about-photo',
+        { clipPath: 'inset(100% 0% 0% 0% round 22px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.2, ease: 'power4.inOut', scrollTrigger: once('.about-grid', 'top 80%') });
+      gsap.fromTo('.about-photo img', { scale: 1.3 }, { scale: 1.12, duration: 1.6, ease: 'power3.out', scrollTrigger: once('.about-grid', 'top 80%') });
+      gsap.to('.about-photo img', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.from('.photo-badge', { y: 20, autoAlpha: 0, duration: 0.7, delay: 0.8, ease: 'power3.out', scrollTrigger: once('.about-grid', 'top 80%') });
+      gsap.from('.about-grid p', { y: 30, autoAlpha: 0, stagger: 0.15, duration: 0.8, ease: 'power3.out', scrollTrigger: once('.about-grid', 'top 80%') });
+      gsap.from('.stat', { y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: once('.stats') });
+      gsap.utils.toArray('.stat strong').forEach(el => {
+        const m = el.textContent.match(/^(\D*)(\d+)(.*)$/);
+        if (!m) return;
+        const [, pre, num, post] = m;
+        const counter = { v: 0 };
+        el.textContent = pre + '0' + post;
+        gsap.to(counter, {
+          v: +num, duration: 1.4, ease: 'power2.out', scrollTrigger: once(el, 'top 90%'),
+          onUpdate: () => { el.textContent = pre + Math.round(counter.v) + post; }
         });
-      }, { threshold: 0.12 });
-      items.forEach(el => io.observe(el));
-    } else {
-      items.forEach(el => el.classList.add('show'));
+      });
+
+      // Marquee: loops forever, speeds up and changes direction with scroll velocity
+      const track = document.querySelector('.marquee-track');
+      if (track) {
+        const loop = gsap.to(track, { xPercent: -50, ease: 'none', duration: 30, repeat: -1 });
+        loop.totalTime(loop.duration() * 100); // start deep in the loop so it can also play backwards
+        ScrollTrigger.create({
+          trigger: '.marquee', start: 'top bottom', end: 'bottom top',
+          onUpdate: self => {
+            const boost = Math.min(1 + Math.abs(self.getVelocity()) / 300, 6);
+            gsap.timeline({ overwrite: true })
+              .to(loop, { timeScale: self.direction * boost, duration: 0.2 })
+              .to(loop, { timeScale: self.direction, duration: 1.2, ease: 'power2.out' });
+          }
+        });
+      }
+
+      // Experience timeline: the line draws as you scroll, items pop in
+      gsap.fromTo('.t-line span', { scaleY: 0 }, {
+        scaleY: 1, ease: 'none',
+        scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 60%', scrub: 0.5 }
+      });
+      gsap.utils.toArray('.t-item').forEach(item => {
+        gsap.timeline({ scrollTrigger: once(item, 'top 80%') })
+          .from(item.querySelector('.t-icon'), { scale: 0, rotation: -120, duration: 0.6, ease: 'back.out(2)' })
+          .from(item.querySelector('.card'), { x: 60, autoAlpha: 0, duration: 0.8, ease: 'power3.out' }, '-=0.35')
+          .from(item.querySelectorAll('.card li'), { x: 16, autoAlpha: 0, stagger: 0.06, duration: 0.5, ease: 'power2.out' }, '-=0.4');
+      });
+
+      // Cards appear in staggered batches as they enter the screen
+      function batchReveal(selector, fromVars = {}, after) {
+        const els = gsap.utils.toArray(selector);
+        if (!els.length) return;
+        gsap.set(els, { autoAlpha: 0, y: 60, ...fromVars });
+        ScrollTrigger.batch(els, {
+          start: 'top 88%', once: true,
+          onEnter: batch => {
+            gsap.to(batch, { autoAlpha: 1, y: 0, rotationX: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' });
+            if (after) after(batch);
+          }
+        });
+      }
+      batchReveal('.project', { rotationX: -10, transformPerspective: 1000, transformOrigin: '50% 0%' });
+      batchReveal('.skill-card', {}, batch => {
+        const chips = batch.flatMap(card => [...card.querySelectorAll('.chip')]);
+        gsap.from(chips, { scale: 0.6, autoAlpha: 0, duration: 0.4, stagger: 0.02, delay: 0.25, ease: 'back.out(2)' });
+      });
+      batchReveal('.edu .card');
+      batchReveal('.lang', { y: 30 });
+
+      // Contact: the box opens out with a clip-path as it scrolls in
+      gsap.fromTo('.contact-box',
+        { clipPath: 'inset(8% 12% 8% 12% round 48px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none', scrollTrigger: { trigger: '#contact', start: 'top 90%', end: 'top 35%', scrub: 0.6 } });
+      gsap.from('.contact-box > *', { y: 30, autoAlpha: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: once('.contact-box', 'top 75%') });
+
+      if (finePointer) {
+        // 3D tilt and glare that follows the cursor
+        gsap.utils.toArray('.project, .hero-card').forEach(card => {
+          gsap.set(card, { transformPerspective: 900 });
+          const rx = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3' });
+          const ry = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3' });
+          const max = card.classList.contains('featured') ? 2.5 : 6;
+          card.addEventListener('pointermove', e => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            ry((px - 0.5) * max * 2);
+            rx(-(py - 0.5) * max * 2);
+            card.style.setProperty('--mx', (px * 100) + '%');
+            card.style.setProperty('--my', (py * 100) + '%');
+          });
+          card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+        });
+
+        // Magnetic buttons
+        gsap.utils.toArray('.btn, .socials a, .contact-links a').forEach(el => {
+          const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' });
+          const yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3' });
+          el.addEventListener('pointermove', e => {
+            const r = el.getBoundingClientRect();
+            xTo((e.clientX - r.left - r.width / 2) * 0.3);
+            yTo((e.clientY - r.top - r.height / 2) * 0.3);
+          });
+          el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+        });
+      }
+    })();
+  </script>
+
+  <!-- Three.js hero background: a wave of points that reacts to the cursor and to scrolling -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+
+    const canvas = document.getElementById('heroCanvas');
+    const hero = document.querySelector('.hero');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const vertexShader = `
+      uniform float uTime;
+      uniform vec2 uMouse;
+      uniform float uPR;
+      attribute float aRand;
+      varying float vH;
+      varying float vA;
+      void main() {
+        vec3 p = position;
+        float w = sin(p.x * 0.35 + uTime * 0.8) * 0.6
+                + cos(p.z * 0.45 + uTime * 0.6) * 0.5
+                + sin((p.x + p.z) * 0.2 + uTime * 0.4) * 0.4;
+        float d = distance(p.xz, uMouse);
+        w += exp(-d * d * 0.06) * 1.4;
+        p.y += w;
+        vH = w;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (1.6 + aRand * 1.8) * uPR * (16.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+        vA = smoothstep(34.0, 12.0, -mv.z) * smoothstep(2.0, 6.0, -mv.z);
+      }
+    `;
+    const fragmentShader = `
+      uniform vec3 uColA;
+      uniform vec3 uColB;
+      varying float vH;
+      varying float vA;
+      void main() {
+        float r = length(gl_PointCoord - 0.5);
+        if (r > 0.5) discard;
+        float a = smoothstep(0.5, 0.05, r);
+        vec3 col = mix(uColA, uColB, clamp(vH * 0.45 + 0.5, 0.0, 1.0));
+        gl_FragColor = vec4(col, a * vA * 0.7);
+      }
+    `;
+
+    function init() {
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+      } catch (e) {
+        canvas.remove();
+        return;
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      const camBase = new THREE.Vector3(0, 5.5, 15);
+      camera.position.copy(camBase);
+
+      // Point grid
+      const step = window.innerWidth < 720 ? 0.6 : 0.4;
+      const W = 44, D = 26;
+      const pos = [], rnd = [];
+      for (let x = -W / 2; x <= W / 2; x += step) {
+        for (let z = -D / 2; z <= 15; z += step) { pos.push(x, 0, z); rnd.push(Math.random()); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 1));
+      const uniforms = {
+        uTime: { value: 0 },
+        uMouse: { value: new THREE.Vector2(0, 30) },
+        uPR: { value: dpr },
+        uColA: { value: new THREE.Color('#1d4ed8') },
+        uColB: { value: new THREE.Color('#60a5fa') }
+      };
+      const points = new THREE.Points(geo, new THREE.ShaderMaterial({
+        uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false
+      }));
+      points.position.y = -2.5;
+      scene.add(points);
+
+      // Floating wireframe shapes
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.3 });
+      const shapes = [
+        [new THREE.IcosahedronGeometry(1.5, 0), -15, 4.5, -5],
+        [new THREE.OctahedronGeometry(1.0, 0), 15, 6, -7],
+        [new THREE.IcosahedronGeometry(0.7, 0), -8, 7.5, -9]
+      ].map(([g, x, y, z], i) => {
+        const m = new THREE.LineSegments(new THREE.EdgesGeometry(g), lineMat);
+        m.position.set(x, y, z);
+        m.userData = { baseY: y, phase: i * 2.1 };
+        scene.add(m);
+        return m;
+      });
+
+      // Input
+      const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+      const mouseTarget = new THREE.Vector2(0, 30);
+      window.addEventListener('pointermove', e => {
+        mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+        const r = hero.getBoundingClientRect();
+        const ny = (e.clientY - r.top) / r.height;
+        mouseTarget.set(mouse.tx * 18, (ny - 0.55) * 22);
+      }, { passive: true });
+
+      function resize() {
+        const w = hero.clientWidth, h = hero.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        if (!running) render(0);
+      }
+
+      function render(t) {
+        uniforms.uTime.value = t;
+        mouse.x += (mouse.tx - mouse.x) * 0.05;
+        mouse.y += (mouse.ty - mouse.y) * 0.05;
+        uniforms.uMouse.value.lerp(mouseTarget, 0.06);
+
+        const scroll = Math.min(window.scrollY / Math.max(hero.offsetHeight, 1), 1);
+        camera.position.set(camBase.x + mouse.x * 1.2, camBase.y - mouse.y * 0.6 + scroll * 3, camBase.z - scroll * 4);
+        camera.lookAt(0, -scroll * 2, 0);
+        points.rotation.y = scroll * 0.25;
+
+        shapes.forEach(s => {
+          s.rotation.x = t * 0.15 + s.userData.phase;
+          s.rotation.y = t * 0.2 + s.userData.phase;
+          s.position.y = s.userData.baseY + Math.sin(t * 0.6 + s.userData.phase) * 0.4;
+        });
+        renderer.render(scene, camera);
+      }
+
+      // Only animate while the hero is on screen and the tab is visible
+      let running = false, visible = true, raf = 0;
+      const clock = new THREE.Clock();
+      function loop() {
+        render(clock.getElapsedTime());
+        raf = requestAnimationFrame(loop);
+      }
+      function setRunning(on) {
+        if (reduceMotion) on = false;
+        if (on === running) return;
+        running = on;
+        if (on) { clock.start(); loop(); } else { cancelAnimationFrame(raf); clock.stop(); }
+      }
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        setRunning(visible && !document.hidden);
+      }).observe(hero);
+      document.addEventListener('visibilitychange', () => setRunning(visible && !document.hidden));
+
+      new ResizeObserver(resize).observe(hero);
+      resize();
+      render(0);
+      requestAnimationFrame(() => canvas.classList.add('ready'));
     }
 
-    // Highlight current section in nav
-    const links = [...navLinks.querySelectorAll('a[href^="#"]')];
-    const sections = links.map(l => document.querySelector(l.getAttribute('href')));
-    const onScroll = () => {
-      const y = window.scrollY + 120;
-      let current = null;
-      sections.forEach((s, i) => { if (s && s.offsetTop <= y) current = links[i]; });
-      links.forEach(l => l.classList.toggle('active', l === current));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    init();
   </script>
 </body>
 </html>
